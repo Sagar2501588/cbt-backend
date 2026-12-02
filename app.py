@@ -42,6 +42,22 @@ import requests
 import os
 from sqlalchemy import DateTime 
 from sqlalchemy import Computed
+from fastapi.middleware.cors import CORSMiddleware
+
+# Create FastAPI application
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",
+        "https://geomaticsgalaxy.com",
+        "https://www.geomaticsgalaxy.com"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 SECRET_KEY = "Babi@2302"
 
@@ -53,6 +69,8 @@ RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID")
 RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET")
 
 print("RAZORPAY ID:", RAZORPAY_KEY_ID)
+
+
 
 client = razorpay.Client(auth=(RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET))
 
@@ -1602,6 +1620,8 @@ def my_mock_tests(student_id: str = Form(...)):
             .order_by(Question.exam_id)
             .all()
         )
+
+        print("MOCK TEST EXAMS:", exams)
 
         return {
             "tests": [
