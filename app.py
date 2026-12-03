@@ -43,6 +43,7 @@ import os
 from sqlalchemy import DateTime 
 from sqlalchemy import Computed
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 # Create FastAPI application
 app = FastAPI()
@@ -52,7 +53,7 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3000",
         "https://geomaticsgalaxy.com",
-        "https://www.geomaticsgalaxy.com"
+        "https://www.geomaticsgalaxy.com",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -137,19 +138,19 @@ except Exception as e:
 #     allow_headers=["*"],
 # )
 
-app = FastAPI()
+# app = FastAPI()
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "https://www.geomaticsgalaxy.com",
-        "https://geomaticsgalaxy.com",
-        "http://localhost:3000"
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# app.add_middleware(
+#     CORSMiddleware,
+#     allow_origins=[
+#         "https://www.geomaticsgalaxy.com",
+#         "https://geomaticsgalaxy.com",
+#         "http://localhost:3000"
+#     ],
+#     allow_credentials=True,
+#     allow_methods=["*"],
+#     allow_headers=["*"],
+# )
 
 # =========================================================
 # 2️⃣ DATABASE SETUP (POSTGRES)
@@ -1341,28 +1342,79 @@ async def cloudinary_webhook(data: dict):
         db.close()
 
 
+# @app.post("/create-order")
+# def create_order(course_slug: str = Form(...)):
+#     db = SessionLocal()
+
+#     course = db.query(Course).filter(Course.course_slug == course_slug).first()
+#     if not course:
+#         return {"error": "Course not found"}
+
+#     order = client.order.create({
+#         "amount": course.price * 100,   # paisa
+#         "currency": "INR",
+#         "payment_capture": 1
+#     })
+
+#     return {
+#         "order_id": order["id"],
+#         "amount": order["amount"],
+#         "key": RAZORPAY_KEY_ID
+#     }
+
+# print("KEY:", RAZORPAY_KEY_ID)
+# print("SECRET:", RAZORPAY_KEY_SECRET)
+
 @app.post("/create-order")
 def create_order(course_slug: str = Form(...)):
+
     db = SessionLocal()
 
-    course = db.query(Course).filter(Course.course_slug == course_slug).first()
-    if not course:
-        return {"error": "Course not found"}
+    try:
+        print("CREATE ORDER REQUEST:", course_slug)
 
-    order = client.order.create({
-        "amount": course.price * 100,   # paisa
-        "currency": "INR",
-        "payment_capture": 1
-    })
+        course = db.query(Course).filter(
+            Course.course_slug == course_slug
+        ).first()
 
-    return {
-        "order_id": order["id"],
-        "amount": order["amount"],
-        "key": RAZORPAY_KEY_ID
-    }
+        if not course:
+            return JSONResponse(
+                status_code=404,
+                content={"error": "Course not found"}
+            )
 
-print("KEY:", RAZORPAY_KEY_ID)
-print("SECRET:", RAZORPAY_KEY_SECRET)
+        if not RAZORPAY_KEY_ID or not RAZORPAY_KEY_SECRET:
+            raise Exception("Razorpay API credentials missing")
+
+        amount = int(course.price * 100)
+
+        order = client.order.create({
+            "amount": amount,
+            "currency": "INR",
+            "payment_capture": 1
+        })
+
+        print("RAZORPAY ORDER CREATED:", order["id"])
+
+        return {
+            "order_id": order["id"],
+            "amount": order["amount"],
+            "key": RAZORPAY_KEY_ID
+        }
+
+    except Exception as e:
+
+        print("❌ CREATE ORDER ERROR:", repr(e))
+
+        return JSONResponse(
+            status_code=500,
+            content={
+                "error": "Razorpay order creation failed"
+            }
+        )
+
+    finally:
+        db.close()
 
 
 @app.post("/verify-payment")
