@@ -69,7 +69,16 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID")
 RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET")
 
-print("RAZORPAY ID:", RAZORPAY_KEY_ID)
+RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "").strip()
+RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "").strip()
+
+print("RAZORPAY KEY ID:", RAZORPAY_KEY_ID)
+print("SECRET PRESENT:", bool(RAZORPAY_KEY_SECRET))
+print("SECRET LENGTH:", len(RAZORPAY_KEY_SECRET))
+
+client = razorpay.Client(
+    auth=(RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET)
+)
 
 
 
@@ -115,7 +124,7 @@ twilio_client = Client(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN)
 
 # print("SID:", TWILIO_ACCOUNT_SID)
 # print("TOKEN:", TWILIO_AUTH_TOKEN)
-# print("SERVICE:", TWILIO_VERIFY_SERVICE_SID)
+print("SERVICE:", TWILIO_VERIFY_SERVICE_SID)
 
 
 try:
