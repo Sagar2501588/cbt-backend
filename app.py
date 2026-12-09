@@ -113,6 +113,23 @@ def generate_otp():
     return str(random.randint(100000, 999999))
 
 
+    import os
+import hashlib
+
+sid = os.getenv("TWILIO_ACCOUNT_SID", "").strip()
+token = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
+
+fingerprint = hashlib.sha256(
+    token.encode()
+).hexdigest()[:12]
+
+print("===== TWILIO CHECK =====")
+print("SID:", sid)
+print("TOKEN PRESENT:", bool(token))
+print("TOKEN LENGTH:", len(token))
+print("TOKEN FINGERPRINT:", fingerprint)
+
+
 print("TWILIO_ACCOUNT_SID =", os.getenv("TWILIO_ACCOUNT_SID"))
 print("TWILIO_AUTH_TOKEN =", os.getenv("TWILIO_AUTH_TOKEN"))
 
